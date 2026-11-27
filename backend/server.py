@@ -46,6 +46,7 @@ NUISANCE = {"cigarette", "vehicle_exhaust", "dust_pollen", "fog", "incense", "ch
 SHORT_NUISANCE = {"cigarette", "vehicle_exhaust"}  # sources that never last 10+ minutes
 REGIONAL_SPREAD_S = 900     # ...whose elevations began within this spread
 OFFLINE_S = 3 * 300 + 60
+SMOKE_CLEAR_S = 20 * 60     # fire/smoke alarms on a node auto-clear after this long back in clean air
 SEVERITY = {"WILDFIRE": "CRITICAL", "SMOKE_THRESHOLD": "MAJOR", "TAMPER": "MAJOR",
             "REGIONAL_SMOKE": "WARNING", "FIRE_WEATHER": "WARNING", "LOW_BATTERY": "MINOR",
             "OFFLINE": "MINOR"}
@@ -97,6 +98,7 @@ class Engine:
         self.hist = {}     # device -> recent records (confirmation)
         self.pending = {}  # device -> (ts, site, details) wildfire awaiting site context
         self.events = []   # ground-truth annotations posted by the simulator (demo captions)
+        self.last_burst = {}  # device -> ts of its last burst-mode (anomalous) uplink
         self.now = 0.0     # latest ingest timestamp (works with simulated clocks)
 
     # ---- devices --------------------------------------------------------
@@ -208,6 +210,13 @@ class Engine:
         elif rec["battery_v"] > 3.6:
             self.auto_clear(dev, "LOW_BATTERY")
         self.auto_clear(dev, "OFFLINE")
+        # smoke gone: once a node has reported clean air (no burst) for SMOKE_CLEAR_S, its
+        # fire/smoke alarms clear, so a later fire nearby raises a fresh alarm of its own
+        if rec["burst"]:
+            self.last_burst[dev] = rec["ts"]
+        elif dev not in self.pending and rec["ts"] - self.last_burst.get(dev, rec["ts"]) >= SMOKE_CLEAR_S:
+            self.auto_clear(dev, "WILDFIRE")
+            self.auto_clear(dev, "SMOKE_THRESHOLD")
         self.resolve_pending()
         self.site_rules(site)
 

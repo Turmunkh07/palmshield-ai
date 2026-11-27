@@ -92,6 +92,41 @@ class TestUAEDemo(unittest.TestCase):
             eng.close()
 
 
+class TestFarmReal(unittest.TestCase):
+    def test_realistic_farm_day(self):
+        """06:00-23:30 farm day: generator, shamal dust and a majlis BBQ stay silent; open burning
+        of waste alarms; the night feed-store fire raises its own WILDFIRE alarm within 6 min."""
+        smoky_types = ("WILDFIRE", "SMOKE_THRESHOLD")
+        for seed in (11, 12, 13, 14, 15):
+            tmp = tempfile.mkdtemp()
+            eng = Engine(os.path.join(tmp, "r.sqlite"), MODEL)
+            eng.notifier.send = lambda alarm: None
+            events = []
+            sim = Sim(load_model(), "farm_real", seed=seed, sink=eng.ingest, site="uae_farm",
+                      event_sink=events.append)
+            for _ in range(int(1050 * 6)):
+                sim.step()
+            self.assertEqual([e["kind"] for e in events],
+                             ["vehicle_exhaust", "dust_pollen", "wildfire", "charcoal_bbq", "wildfire"])
+            self.assertTrue(all(e.get("source") for e in events))
+            # events at 06:30, 09:00, 13:30, 19:30 and 23:00 farm-local time (UTC+4)
+            self.assertEqual([(e["ts"] + 4 * 3600) % 86400 // 60 for e in events],
+                             [6 * 60 + 30, 9 * 60, 13 * 60 + 30, 19 * 60 + 30, 23 * 60])
+            ends = [e["ts"] for e in events[1:]] + [float("inf")]
+            smoky = [a for a in eng.alarms() if a["type"] in smoky_types]
+
+            def during(i, typ=smoky_types):
+                return [a for a in smoky if events[i]["ts"] <= a["ts"] < ends[i] and a["type"] in typ]
+
+            for i in (0, 1, 3):
+                self.assertEqual(during(i), [], f"seed {seed}: nuisance alarm on {events[i]['kind']}")
+            self.assertTrue(during(2), f"seed {seed}: open burning missed")
+            fires = during(4, ("WILDFIRE",))
+            self.assertTrue(fires, f"seed {seed}: night fire missed")
+            self.assertLess((min(a["ts"] for a in fires) - events[4]["ts"]) / 60, 6, f"seed {seed}")
+            eng.close()
+
+
 class TestHTTP(unittest.TestCase):
     def test_api(self):
         tmp = tempfile.mkdtemp()

@@ -1,12 +1,15 @@
-"""Record the UAE palm-farm pitch demo to MP4.
+"""Record the UAE palm-farm pitch demo (or another scenario) to MP4.
 
     pip install playwright            # uses your installed Google Chrome; no browser download
     python3 demo/record_demo.py --out demo/pitch_demo.mp4 [--brand "Your startup"]
+    python3 demo/record_demo.py --scenario farm_real --brand "PalmShield AI"   # -> demo/farm_real.mp4
 
 Starts a fresh backend, opens the dashboard in demo mode at 1280x720 (rendered
 at 2x for crisp text), plays the scripted scenario (bakhoor, diesel pickup,
 shisha/BBQ, sandstorm, frond fire) and captures frames, then encodes with ffmpeg.
-The simulation runs fast through quiet periods and slows down around the fire.
+The simulation runs fast through quiet periods and slows down around the events.
+`farm_real` is a full 06:00-23:30 farm day (generator, shamal dust, open burning
+of waste, majlis BBQ, night feed-store fire): about 3 minutes of video.
 """
 
 import argparse
@@ -25,11 +28,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from fgopen.edge import TICK_S  # noqa: E402
-from sim.simulate import START_EPOCH, Sim, http_sink, load_model  # noqa: E402
+from sim.simulate import SCENARIO_SITE, Sim, http_sink, load_model  # noqa: E402
 
-# (until sim minute, speed x real time)
-PACE = [(70, 100.0), (82, 30.0)]
-END_MIN = 82
+# per scenario: PACE = [(until sim minute, speed x real time)], the last "until" is the end
+PACES = {
+    "uae_demo": [(70, 100.0), (82, 30.0)],
+    "farm_real": [
+        (28, 600.0), (35, 30.0),      # 06:30 pump-house generator
+        (178, 600.0), (185, 30.0),    # 09:00 shamal dust
+        (448, 900.0), (459, 30.0),    # 13:30 open burning of waste -> alarm
+        (808, 900.0), (814, 30.0),    # 19:30 majlis BBQ / shisha
+        (1018, 900.0), (1028, 30.0),  # 23:00 night feed-store fire -> alarm
+        (1050, 200.0),
+    ],
+}
+SEEDS = {"uae_demo": 12, "farm_real": 13}  # seeds that pass the scenario's end-to-end test
 
 
 def wait_http(url, timeout=15):
@@ -43,14 +56,16 @@ def wait_http(url, timeout=15):
     raise RuntimeError(f"server did not start: {url}")
 
 
-def run_sim(base, seed, done):
-    sim = Sim(load_model(), "uae_demo", seed=seed, sink=http_sink(base), site="uae_farm",
+def run_sim(base, scenario, seed, done, info):
+    sim = Sim(load_model(), scenario, seed=seed, sink=http_sink(base), site=SCENARIO_SITE[scenario],
               event_sink=http_sink(base, "/api/event"))
+    info["t0"] = sim.t0
+    pace = PACES[scenario]
     while True:
-        m = (sim.t - START_EPOCH) / 60
-        if m >= END_MIN:
+        m = (sim.t - sim.t0) / 60
+        if m >= pace[-1][0]:
             break
-        speed = next(s for until, s in PACE if m < until)
+        speed = next(s for until, s in pace if m < until)
         t0 = time.time()
         sim.step()
         time.sleep(max(0.0, TICK_S / speed - (time.time() - t0)))
@@ -59,13 +74,18 @@ def run_sim(base, seed, done):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(ROOT, "demo", "pitch_demo.mp4"))
+    ap.add_argument("--scenario", default="uae_demo", choices=sorted(PACES))
+    ap.add_argument("--out", default=None, help="default: demo/pitch_demo.mp4 (uae_demo) or demo/<scenario>.mp4")
     ap.add_argument("--brand", default="")
-    ap.add_argument("--seed", type=int, default=12)
+    ap.add_argument("--seed", type=int, default=None, help="default: a seed that passes the scenario's test")
     ap.add_argument("--port", type=int, default=8099)
     ap.add_argument("--intro", type=float, default=3.0, help="seconds of idle farm before events")
     ap.add_argument("--outro", type=float, default=6.0, help="seconds to hold on the final frame")
     a = ap.parse_args()
+    if a.out is None:
+        a.out = os.path.join(ROOT, "demo", "pitch_demo.mp4" if a.scenario == "uae_demo" else f"{a.scenario}.mp4")
+    if a.seed is None:
+        a.seed = SEEDS[a.scenario]
     from playwright.sync_api import sync_playwright
 
     db = os.path.join(tempfile.mkdtemp(), "rec.sqlite")
@@ -94,7 +114,8 @@ def main():
             while time.time() < t_end:
                 grab()
             done = threading.Event()
-            th = threading.Thread(target=run_sim, args=(base, a.seed, done), daemon=True)
+            info = {}
+            th = threading.Thread(target=run_sim, args=(base, a.scenario, a.seed, done, info), daemon=True)
             th.start()
             while not done.is_set():
                 grab()
@@ -121,7 +142,9 @@ def main():
         span = shots[-1][1] - shots[0][1]
         print(f"wrote {a.out} ({len(shots)} frames, {span:.0f} s) and {poster}")
         for al in sorted(state["alarms"], key=lambda x: x["ts"]):
-            print(f"  alarm T+{(al['ts'] - START_EPOCH) / 60:5.1f} min {al['type']:<15} {al['device'] or al['site']}")
+            local = time.strftime("%H:%M:%S", time.gmtime(al["ts"] + 4 * 3600))  # farm time (UTC+4)
+            print(f"  alarm T+{(al['ts'] - info['t0']) / 60:6.1f} min {local} {al['type']:<15} "
+                  f"{al['device'] or al['site']}  {al['status']}")
     finally:
         srv.terminate()
         shutil.rmtree(frames, ignore_errors=True)

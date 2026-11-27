@@ -70,7 +70,13 @@ body.demo #alarms td:last-child,body.demo #alarms th:last-child{display:none}
 .tl li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .tl li:last-child{border-bottom:0}
 .tl .t{color:var(--mut);font-variant-numeric:tabular-nums}
-.tl .res{font-weight:600}
+.tl .res{display:block;font-weight:600}
+.tl .src{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.tl li>span{min-width:0}
+/* demo: long days collapse older events to one line each so the latest two keep their detail */
+body.demo .tl li.old .src{display:none}
+body.demo .tl li{padding:3px 0}
+body.demo .tl li.old .cap,body.demo .tl li.old .res{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl .res.ok{color:var(--ok)}.tl .res.alarm{color:var(--crit)}.tl .res.watch{color:var(--amber)}
 </style>
 </head>
@@ -237,11 +243,14 @@ function outcome(ev, end) {
   const fireAlarms = state.alarms.filter(a => (a.type === 'WILDFIRE' || a.type === 'SMOKE_THRESHOLD') &&
     a.ts >= ev.ts && a.ts < end && (ev.kind === 'wildfire' || ev.nodes.includes(a.device)));
   if (ev.kind === 'wildfire') {
-    const fire = state.alarms.filter(a => a.type === 'WILDFIRE' && a.ts >= ev.ts).sort((a, b) => a.ts - b.ts)[0];
+    // this fire's own alarms only (a scenario can have several fires): WILDFIRE first, else the smoke threshold
+    const first = typ => state.alarms.filter(a => a.type === typ && a.ts >= ev.ts && a.ts < end).sort((a, b) => a.ts - b.ts)[0];
+    const fire = first('WILDFIRE'), smoke = first('SMOKE_THRESHOLD');
+    const node = a => a.device.replace('fgo-', 'node '), mins = a => ((a.ts - ev.ts) / 60).toFixed(1);
     if (fire) {
-      const mins = ((fire.ts - ev.ts) / 60).toFixed(1);
-      return {cls: 'alarm', text: `🔥 FIRE ALARM from ${fire.device.replace('fgo-', 'node ')}, ${mins} min after ignition. SMS sent to the farm manager and Civil Defence`};
+      return {cls: 'alarm', text: `🔥 FIRE ALARM from ${node(fire)}, ${mins(fire)} min after ignition. SMS sent to the farm manager and Civil Defence`};
     }
+    if (smoke) return {cls: 'alarm', text: `⚠ SMOKE ALARM from ${node(smoke)}, ${mins(smoke)} min after ignition: AI confirming fire…`};
     return {cls: 'watch', text: classes.length ? 'Smoke reaching the sensors: AI is confirming…' : 'Waiting for smoke to reach a sensor…'};
   }
   if (fireAlarms.length) return {cls: 'alarm', text: '⚠ alarm raised'};
@@ -261,12 +270,14 @@ function drawStory() {
   const ends = evs.map((ev, i) => i + 1 < evs.length ? evs[i + 1].ts : Infinity);
   tl.innerHTML = evs.map((ev, i) => {
     const o = outcome(ev, ends[i]);
-    return `<li><span class="t">${fmtT(ev.ts)}</span><span>${ICON[ev.kind] || '•'} ${ev.caption}<br><span class="res ${o.cls}">${o.text}</span></span></li>`;
+    const src = ev.source ? `<span class="src">${ev.source}</span>` : '';
+    const old = DEMO && evs.length > 3 && i < evs.length - 2 ? ' class="old"' : '';
+    return `<li${old}><span class="t">${fmtT(ev.ts)}</span><span><span class="cap">${ev.icon || ICON[ev.kind] || '•'} ${ev.caption}</span>${src}<span class="res ${o.cls}">${o.text}</span></span></li>`;
   }).join('');
   const last = evs[evs.length - 1], o = outcome(last, Infinity);
   const cap = $('#caption');
   cap.className = o.cls;
-  $('#capIcon').textContent = ICON[last.kind] || '🌴';
+  $('#capIcon').textContent = last.icon || ICON[last.kind] || '🌴';
   $('#capWhat').textContent = last.caption;
   $('#capAi').textContent = o.text;
   if (!pinned) {  // follow the action: chart the event's most affected node
