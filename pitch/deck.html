@@ -3,202 +3,269 @@
 <style>
 @page { size: 1920px 1080px; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d2330; background: #fff; }
-.s { width: 1920px; height: 1080px; padding: 80px 110px; position: relative; overflow: hidden; page-break-after: always; background: #faf8f3; }
-.s:last-child { page-break-after: auto; }
-.tag { font-size: 24px; letter-spacing: 4px; text-transform: uppercase; color: #b8860b; font-weight: 700; margin-bottom: 18px; }
-h1 { font-size: 76px; line-height: 1.08; font-weight: 800; letter-spacing: -1px; }
-h2 { font-size: 62px; line-height: 1.1; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 44px; }
-p, li { font-size: 32px; line-height: 1.45; }
-ul { list-style: none; }
-li { padding-left: 42px; position: relative; margin-bottom: 20px; }
-li::before { content: ""; position: absolute; left: 0; top: 17px; width: 16px; height: 16px; border-radius: 50%; background: #2e7d32; }
-.red { color: #c62828; } .green { color: #2e7d32; } .muted { color: #5b6273; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
-.card { background: #fff; border: 2px solid #e8e3d6; border-radius: 22px; padding: 38px 40px; }
-.card h3 { font-size: 34px; margin-bottom: 14px; }
-.card p { font-size: 28px; }
-.big { font-size: 84px; font-weight: 800; line-height: 1; margin-bottom: 12px; }
-.foot { position: absolute; left: 110px; right: 110px; bottom: 44px; font-size: 22px; color: #8a8f9c; display: flex; justify-content: space-between; }
-.dark { background: #13261a; color: #f3efe4; }
-.dark .tag { color: #e0b84a; } .dark .muted { color: #b9c2b5; } .dark .foot { color: #7f9180; }
-table { border-collapse: collapse; width: 100%; font-size: 29px; }
-th, td { padding: 20px 22px; text-align: left; border-bottom: 2px solid #e8e3d6; }
-th { font-size: 24px; letter-spacing: 2px; text-transform: uppercase; color: #5b6273; }
-td.y { color: #2e7d32; font-weight: 700; } td.n { color: #c62828; }
-tr.us td { background: #eef6ec; font-weight: 700; }
-.step { border-left: 8px solid #2e7d32; padding: 6px 0 6px 34px; }
-.step .when { font-size: 26px; font-weight: 800; color: #2e7d32; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
-.step li { font-size: 28px; margin-bottom: 14px; }
-.pill { display: inline-block; padding: 10px 24px; border-radius: 40px; font-size: 26px; font-weight: 700; margin: 0 14px 14px 0; }
-.pg { background: #e3f1e1; color: #2e7d32; } .pr { background: #fbe3e1; color: #c62828; }
+:root { --sand:#f6f1e7; --card:#fffdf8; --line:#e4dccb; --ink:#1c2a22; --mute:#5f6b62; --palm:#173d2c; --palm2:#24573f; --leaf:#3f8a5c; --ember:#d9531e; --ember2:#f08a4b; --sun:#e9b949; }
+body { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+.s { width:1920px; height:1080px; padding:84px 120px 70px; position:relative; overflow:hidden; page-break-after:always; background:var(--sand); }
+.s:last-child { page-break-after:auto; }
+.dark { background:var(--palm); color:#f3efe4; }
+h1 { font-size:150px; font-weight:800; letter-spacing:-3px; line-height:1; }
+h2 { font-size:70px; font-weight:800; letter-spacing:-1px; line-height:1.05; }
+.sub { font-size:34px; color:var(--mute); margin-top:14px; font-weight:500; }
+.dark .sub { color:#b7c8b9; }
+.lab { font-size:22px; letter-spacing:5px; text-transform:uppercase; font-weight:700; color:var(--ember); }
+.dark .lab { color:var(--ember2); }
+.src { position:absolute; left:120px; right:120px; bottom:34px; font-size:19px; color:#8c958d; line-height:1.4; }
+.dark .src { color:#86a08c; }
+.big { font-size:190px; font-weight:800; letter-spacing:-5px; line-height:1; }
+.card { background:var(--card); border:2px solid var(--line); border-radius:24px; padding:34px 38px; }
+.dark .card { background:#1f4a36; border-color:#2d5e46; }
+.pill { display:inline-block; border-radius:60px; padding:16px 34px; font-size:28px; font-weight:700; }
+.row { display:flex; gap:40px; }
+.mute { color:var(--mute); } .dark .mute { color:#b7c8b9; }
+.ember { color:var(--ember); } .dark .ember { color:var(--ember2); }
+.arrow { font-size:60px; color:var(--ember); align-self:center; }
+table { border-collapse:collapse; width:100%; }
+th { text-align:left; font-size:20px; letter-spacing:3px; text-transform:uppercase; color:var(--mute); padding:0 18px 14px 0; border-bottom:3px solid var(--ink); }
+td { font-size:27px; padding:18px 18px 18px 0; border-bottom:2px solid var(--line); vertical-align:top; line-height:1.3; }
+td small { display:block; font-size:21px; color:var(--mute); margin-top:4px; }
+.ph { display:inline-block; font-size:20px; font-weight:800; padding:6px 14px; border-radius:30px; white-space:nowrap; }
+.p1 { background:#fbe1d3; color:#b2400f; } .p2 { background:#e1eee3; color:#24573f; } .p3 { background:#e6e3f3; color:#4a3f8a; } .px { background:#eee; color:#777; }
 </style></head><body>
 
-<!-- 1 Title -->
+<!-- 1 TITLE -->
 <section class="s dark">
-  <div style="position:absolute;right:-60px;top:120px;font-size:620px;opacity:.10">🌴</div>
-  <div style="margin-top:170px">
-    <div class="tag">MBZUAI Shark Tank Hackathon · 27 Nov 2026</div>
-    <h1 style="font-size:120px">🌴 PalmShield AI</h1>
-    <p style="font-size:44px;margin-top:36px;max-width:1300px;line-height:1.35">Solar smoke-sensing nodes with on-device AI that catch farm fires in <b style="color:#ffb4a8">minutes</b>, and know the difference between a fire and <b style="color:#e0b84a">bakhoor, BBQ, diesel and sandstorms</b>.</p>
+  <svg style="position:absolute;right:40px;top:200px" width="560" height="607" viewBox="0 0 720 780">
+    <circle cx="360" cy="390" r="330" fill="none" stroke="#2d5e46" stroke-width="3"/>
+    <circle cx="360" cy="390" r="230" fill="#1f4a36"/>
+    <path d="M360 560 C350 470 352 400 360 330" stroke="#f3efe4" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M360 335 C300 300 250 310 210 350 M360 335 C420 300 470 310 510 350 M360 335 C330 280 290 255 250 255 M360 335 C390 280 430 255 470 255 M360 335 C360 285 360 255 360 230" stroke="#7fc39a" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M520 470 c-30 40 -10 70 10 80 c-5 -25 10 -35 18 -50 c8 25 30 30 22 60 c30 -20 35 -70 -10 -110 c0 30 -15 40 -40 20z" fill="#f08a4b"/>
+  </svg>
+  <div style="margin-top:250px">
+    <h1>PalmShield AI</h1>
+    <div style="font-size:48px;margin-top:26px;font-weight:600">Fire alarms for UAE palm farms</div>
+    <div style="font-size:32px;margin-top:16px;color:#f08a4b;font-weight:600">Smoke-sensing AI that tells a fire from bakhoor, BBQ, diesel and sandstorms</div>
+    <div style="margin-top:50px;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
+      <span class="pill" style="background:#f08a4b;color:#173d2c">Turmunkh Munkhbat · MBZUAI Shark Tank Hackathon</span>
+      <span class="pill" style="border:3px solid #f08a4b;color:#f08a4b">Working prototype · live demo · open source</span>
+    </div>
   </div>
-  <div class="foot"><span>AI early fire detection for UAE palm farms and outdoor storage yards</span><span>Working prototype · live demo</span></div>
 </section>
 
-<!-- 2 Problem & users -->
-<section class="s">
-  <div class="tag">1 · Problem &amp; users</div>
-  <h2>UAE farms burn fast, and nobody is watching at 3 AM</h2>
-  <div class="grid2">
-    <div>
-      <ul>
-        <li><b>Heat + dry fuel:</b> summers above 45 °C turn dead fronds, fibre and trunk bark into kindling.</li>
-        <li><b>Remote and unstaffed:</b> farms in Al Ain, Liwa and the Northern Emirates are empty at night; by the time someone sees flames, rows are lost.</li>
-        <li><b>Normal smoke detectors fail outdoors here:</b> they alarm on the smoke the UAE lives with every day.</li>
-      </ul>
-      <div style="margin-top:26px">
-        <span class="pill pr">🪔 bakhoor</span><span class="pill pr">🍢 shisha / BBQ</span><span class="pill pr">🛻 diesel</span><span class="pill pr">🌪️ sandstorms</span>
-      </div>
+<!-- 2 BIG PICTURE -->
+<section class="s dark">
+  <h2>Fuel on every farm</h2>
+  <div class="sub">The UAE's 40-year greening created its biggest fire load</div>
+  <div class="row" style="margin-top:170px;gap:160px">
+    <div><div class="big" style="color:#f08a4b">42M</div><div style="font-size:40px;margin-top:22px">date palms in the UAE</div><div class="mute" style="font-size:26px;margin-top:8px">more than 75% of them in Abu Dhabi</div></div>
+    <div><div class="big">~1B kg</div><div style="font-size:40px;margin-top:22px">of palm waste every year</div><div class="mute" style="font-size:26px;margin-top:8px">much of it burned in the fields</div></div>
+  </div>
+  <div class="src">Sources: Ministry of Environment and Water estimate, via The National; Guinness World Records via Gulf News; University of Sharjah study via EurekAlert (≈20 kg of waste per palm per year)</div>
+</section>
+
+<!-- 3 FOR EXAMPLE -->
+<section class="s dark">
+  <h2>For example: farm fires</h2>
+  <div class="sub">Civil Defence hears about them only when someone sees flames</div>
+  <div style="display:flex;gap:70px;margin-top:70px;align-items:flex-start">
+    <div style="display:grid;grid-template-columns:repeat(16,26px);gap:10px;flex:none">
+      <!-- 128 dots -->
+      <script>document.write('<span style="width:26px;height:26px;border-radius:50%;background:#f08a4b;display:block"></span>'.repeat(128))</script>
     </div>
     <div>
-      <div class="card" style="margin-bottom:30px"><h3>🌴 Date palm farm owners</h3><p class="muted">The UAE has 40M+ date palms. A fire destroys trees that take years to replace, plus pumps, sheds and stored dates.</p></div>
-      <div class="card" style="margin-bottom:30px"><h3>🏭 Outdoor storage &amp; industrial yards</h3><p class="muted">Pallets, tyres, recycling and scrap yards: high fire load, and insurers care.</p></div>
-      <div class="card"><h3>🚒 Civil Defence &amp; municipalities</h3><p class="muted">Want an earlier, located alert instead of a late phone call.</p></div>
+      <div style="font-size:120px;font-weight:800;color:#f08a4b;line-height:1">128</div>
+      <div style="font-size:36px;margin-top:10px">farm fires in the UAE in 2023: <b>one every 3 days</b></div>
+      <div class="mute" style="font-size:26px;margin-top:8px">Next door in Oman: 947 farm fires the same year</div>
     </div>
   </div>
-  <div class="foot"><span>PalmShield AI</span><span>2</span></div>
+  <div style="display:flex;gap:26px;margin-top:70px;align-items:stretch">
+    <div class="card" style="flex:1"><div class="lab">The cause</div><div style="font-size:30px;margin-top:14px;font-weight:600">Summer heat + dry fronds + waste burning</div></div>
+    <div class="arrow">➜</div>
+    <div class="card" style="flex:1;border-color:#f08a4b"><div class="lab">The gap</div><div style="font-size:30px;margin-top:14px;font-weight:600">Farms are empty at night. Indoor detectors don't work outdoors; cameras are blocked by palms.</div></div>
+    <div class="arrow">➜</div>
+    <div class="card" style="flex:1"><div class="lab">The result</div><div style="font-size:30px;margin-top:14px;font-weight:600">The first alarm is a phone call, after rows are already burning</div></div>
+  </div>
+  <div class="src">Sources: UAE Ministry of Interior 2023 statistics, via The National (May 2024); Oman Civil Defence and Ambulance Authority, via Oman Observer (June 2024); Oman CDAA on summer peaks and waste burning, via Muscat Daily (2025) and Oman Observer</div>
 </section>
 
-<!-- 3 Solution -->
-<section class="s">
-  <div class="tag">2 · AI solution</div>
-  <h2>A smoke "nose" on every few palms, with AI inside</h2>
-  <div class="grid3">
-    <div class="card"><div class="big green">18</div><h3>sensor variables per node</h3><p class="muted">Particles by size (PM1–PM10, counts 0.5–10 µm), VOC and NOx gas, temperature and humidity. A fire has a fingerprint; bakhoor and dust have different ones.</p></div>
-    <div class="card"><div class="big green">8</div><h3>smoke classes, on-device</h3><p class="muted">A small AI model on the node tells wildfire apart from bakhoor, shisha/BBQ, diesel, cigarettes, dust, fog and clean air. Runs on solar power.</p></div>
-    <div class="card"><div class="big green">2+</div><h3>nodes must agree</h3><p class="muted">The cloud cross-checks neighbouring nodes, rejects farm-wide haze and sandstorms, and estimates where the fire is.</p></div>
-  </div>
-  <div class="card" style="margin-top:40px;display:flex;gap:30px;align-items:center;font-size:30px;font-weight:600;justify-content:center">
-    ☀️ Solar node on palm trunk <span class="muted">→</span> 📡 LoRaWAN (km range, no Wi-Fi) <span class="muted">→</span> ☁️ Cloud check <span class="muted">→</span> 📱 SMS to farm manager + Civil Defence, with location
-  </div>
-  <div class="foot"><span>PalmShield AI</span><span>3</span></div>
-</section>
-
-<!-- 4 Demo -->
-<section class="s" style="padding-top:60px">
-  <div class="tag">Live demo · 16-node simulated palm farm</div>
-  <div style="display:flex;gap:50px;align-items:flex-start">
-    <img src="demo.png" style="width:1200px;border-radius:18px;border:2px solid #e8e3d6;box-shadow:0 12px 40px rgba(0,0,0,.12)">
-    <div style="padding-top:20px">
-      <div class="big red" style="font-size:96px">3.5 min</div>
-      <p style="margin-bottom:40px">from ignition to SMS alarm, with the fire located on the map</p>
-      <div class="big green" style="font-size:96px">0</div>
-      <p>false alarms from bakhoor, a diesel pickup, shisha/BBQ and a farm-wide sandstorm</p>
+<!-- 4 CONSEQUENCES -->
+<section class="s dark">
+  <h2>Consequences</h2>
+  <div class="sub">Who pays for a late alarm</div>
+  <div class="row" style="margin-top:80px">
+    <div class="card" style="flex:1;text-align:center;padding:50px 30px">
+      <div style="font-size:90px">🌴</div><div class="lab" style="margin-top:16px;color:#b7c8b9">Farm owners</div>
+      <div style="font-size:64px;font-weight:800;color:#f08a4b;margin-top:18px">Replant</div>
+      <div style="font-size:28px;margin-top:14px">AED 1,500–8,000 for each palm, and years before it fruits again</div>
+    </div>
+    <div class="card" style="flex:1;text-align:center;padding:50px 30px">
+      <div style="font-size:90px">🚒</div><div class="lab" style="margin-top:16px;color:#b7c8b9">Civil Defence</div>
+      <div style="font-size:64px;font-weight:800;color:#f08a4b;margin-top:18px">Late</div>
+      <div style="font-size:28px;margin-top:14px">2,473 fires answered in 2023, none of them from an automatic farm alert</div>
+    </div>
+    <div class="card" style="flex:1;text-align:center;padding:50px 30px">
+      <div style="font-size:90px">🛡️</div><div class="lab" style="margin-top:16px;color:#b7c8b9">Insurers</div>
+      <div style="font-size:64px;font-weight:800;color:#f08a4b;margin-top:18px">Blind</div>
+      <div style="font-size:28px;margin-top:14px">AED 6.89B of fire premiums in 2025, priced without live site data</div>
     </div>
   </div>
-  <p class="muted" style="font-size:24px;margin-top:26px">Real firmware logic, AI model and backend; sensor readings from our physics-based smoke simulator.</p>
-  <div class="foot"><span>PalmShield AI</span><span>4</span></div>
+  <div class="src">Sources: UAE landscaping and gardening service guide 2026 (palm planting price, low-quality source); UAE Ministry of Interior via The National (May 2024); Central Bank of the UAE insurance report 2025, via Khaleej Times</div>
 </section>
 
-<!-- 5 Competitive advantage -->
+<!-- 5 SOLUTION -->
 <section class="s">
-  <div class="tag">2 · Competitive advantage</div>
-  <h2>Built for UAE smoke, not European forests</h2>
-  <table>
-    <tr><th></th><th>Sees fire early</th><th>Ignores UAE nuisance smoke</th><th>Night / no line of sight</th><th>Cost for a 16 ha farm</th></tr>
-    <tr><td>Guards / patrols</td><td class="n">Late</td><td class="y">Yes</td><td class="n">Rarely there</td><td class="n">Salary, every month</td></tr>
-    <tr><td>Camera towers</td><td class="y">If visible</td><td class="n">Smoke-only cues</td><td class="n">Blocked by palms</td><td class="n">High</td></tr>
-    <tr><td>Indoor smoke detectors</td><td class="n">Not outdoors</td><td class="n">No</td><td class="n">No</td><td>Low</td></tr>
-    <tr><td>Forest gas sensors (EU)</td><td class="y">Yes</td><td class="n">Not trained for bakhoor, dust</td><td class="y">Yes</td><td>Medium</td></tr>
-    <tr class="us"><td>🌴 PalmShield AI</td><td class="y">Minutes</td><td class="y">Yes: 8-class AI</td><td class="y">Yes</td><td class="y">~$5k + $1k / year</td></tr>
+  <h2>Solution</h2>
+  <div class="sub">A solar smoke "nose" on every hectare, with the AI inside</div>
+  <div style="display:grid;grid-template-columns:420px 380px 1fr;gap:46px;margin-top:56px;align-items:center">
+    <div>
+      <div class="lab" style="margin-bottom:18px">18 sensor readings</div>
+      <div class="card" style="padding:22px 28px;margin-bottom:14px;font-size:27px"><b>Particles</b> · 4 sizes + 5 counts + typical size</div>
+      <div class="card" style="padding:22px 28px;margin-bottom:14px;font-size:27px"><b>Gases</b> · VOC and NOx, index + raw</div>
+      <div class="card" style="padding:22px 28px;font-size:27px"><b>Air</b> · temperature, humidity, raw + corrected</div>
+    </div>
+    <div style="text-align:center">
+      <div class="lab" style="margin-bottom:18px">PalmShield AI</div>
+      <div style="width:330px;height:330px;border-radius:50%;background:var(--palm);color:#f3efe4;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto">
+        <div style="font-size:90px;font-weight:800;line-height:1">8</div><div style="font-size:26px;margin-top:8px">smoke types,<br>on the device</div></div>
+      <div style="font-size:24px;margin-top:20px" class="mute">fire · bakhoor · shisha/BBQ · diesel · cigarette · dust · fog · clean air</div>
+    </div>
+    <div>
+      <div class="lab" style="margin-bottom:18px">Alarm with location</div>
+      <img src="demo.png" style="width:100%;border-radius:18px;border:2px solid var(--line)">
+    </div>
+  </div>
+  <div class="row" style="margin-top:40px;gap:30px">
+    <div class="card" style="flex:1;background:var(--palm);color:#f3efe4;border:none"><span style="font-size:56px;font-weight:800;color:#f08a4b">3.5 min</span><div style="font-size:24px">from ignition to SMS alarm</div></div>
+    <div class="card" style="flex:1;background:var(--palm);color:#f3efe4;border:none"><span style="font-size:56px;font-weight:800;color:#f08a4b">0</span><div style="font-size:24px">false alarms: bakhoor, diesel, BBQ, sandstorm</div></div>
+    <div class="card" style="flex:1;background:var(--palm);color:#f3efe4;border:none"><span style="font-size:56px;font-weight:800;color:#f08a4b">2 nodes</span><div style="font-size:24px">must agree before Civil Defence is called</div></div>
+  </div>
+  <div class="src">Results from our 16-node simulated palm farm (5 random seeds). Real firmware logic, AI model and server; smoke readings from a physics-based simulator. Field validation is the 90-day plan.</div>
+</section>
+
+<!-- 6 SPECIES -->
+<section class="s">
+  <h2>Which trees we protect</h2>
+  <div class="sub">Start where the fuel and the money are; skip trees that don't burn</div>
+  <table style="margin-top:50px">
+    <tr><th style="width:24%">Tree</th><th style="width:22%">Where</th><th style="width:36%">Why fire is a risk</th><th>When</th></tr>
+    <tr><td><b>Date palm</b><small><i>Phoenix dactylifera</i></small></td><td>Farms and date estates<small>42M palms in the UAE</small></td><td>Dry fronds and fibre; ≈20 kg of waste per palm per year, often burned on site</td><td><span class="ph p1">Phase 1 · now</span></td></tr>
+    <tr><td><b>Ornamental palms</b><small><i>Washingtonia robusta</i>, <i>Phoenix canariensis</i></small></td><td>Streets, hotels, golf, compounds</td><td>Dead-frond skirts next to buildings and people (likely; not studied in the UAE)</td><td><span class="ph p2">Phase 2 · year 2</span></td></tr>
+    <tr><td><b>Ghaf and samr</b><small><i>Prosopis cineraria</i>, <i>Vachellia tortilis</i></small></td><td>Abu Dhabi's planted forests<small>≈400 forests, ≈20M trees</small></td><td>Dry litter in remote blocks; ghaf is the national tree and listed as threatened in Abu Dhabi</td><td><span class="ph p2">Phase 2 · year 2</span></td></tr>
+    <tr><td><b>Siberian larch, Scots pine</b><small><i>Larix sibirica</i>, <i>Pinus sylvestris</i></small></td><td>Mongolian forests</td><td>Documented wildfire loss; 17.3M ha of forest and steppe burned in 2024</td><td><span class="ph p3">Phase 3 · year 3+</span></td></tr>
+    <tr style="color:#8c958d"><td><b>Grey mangrove</b><small><i>Avicennia marina</i></small></td><td>Coast</td><td>Tidal and wet: low fire risk</td><td><span class="ph px">Not a target</span></td></tr>
   </table>
-  <p class="muted" style="margin-top:34px;font-size:28px">Moat: a growing labelled dataset of UAE smoke (bakhoor, shisha, BBQ, dust) that every new farm adds to.</p>
-  <div class="foot"><span>PalmShield AI</span><span>5</span></div>
+  <div class="src">Sources: our Tree Risk Atlas (32 species, UAE and Mongolia); University of Sharjah via EurekAlert; Environment Agency Abu Dhabi via Gulf News (forests) and Abu Dhabi Media Office (threatened trees); ADB blog (Mongolia fires, 2024). Our Atlas found no UAE forest-wildfire study: the UAE risk is farm and yard fires.</div>
 </section>
 
-<!-- 6 Market & business model -->
+<!-- 7 WHO BUYS -->
 <section class="s">
-  <div class="tag">3 · Market &amp; business model</div>
-  <h2>Hardware + subscription, recurring from day one</h2>
-  <div class="grid2">
-    <div>
-      <div class="grid2" style="gap:30px">
-        <div class="card"><div class="big green" style="font-size:66px">$450</div><p class="muted">per node<br>(cost $115 → $70 at scale)</p></div>
-        <div class="card"><div class="big green" style="font-size:66px">$100</div><p class="muted">per node per year: alerts, cloud, AI updates</p></div>
+  <h2>Who buys</h2>
+  <div class="sub">Five buyers, in the order we will sell to them</div>
+  <table style="margin-top:46px">
+    <tr><th style="width:4%">#</th><th style="width:25%">Buyer</th><th style="width:27%">What they have</th><th style="width:26%">Why they pay</th><th>How they pay</th></tr>
+    <tr><td class="ember"><b>1</b></td><td><b>Date estates and large farms</b><small>Al Ain, Liwa, Al Dhafra</small></td><td>Abu Dhabi: 24,018 farms, 75,000 ha</td><td>One fire can wipe out years of palms</td><td>Nodes + yearly service</td></tr>
+    <tr><td class="ember"><b>2</b></td><td><b>Industrial and storage yards</b><small>Pallets, tyres, scrap, recycling</small></td><td>293 commercial fires in 2023</td><td>Compliance, insurance, business stoppage</td><td>Nodes + yearly service</td></tr>
+    <tr><td class="ember"><b>3</b></td><td><b>Government landowners</b><small>EAD forests, ADAFSA, municipalities</small></td><td>≈400 forests; ADAFSA already services 6.5M palms</td><td>Protect public trees and national-tree stands</td><td>Tender: price per hectare per year</td></tr>
+    <tr><td class="ember"><b>4</b></td><td><b>Insurers</b><small>Property and agricultural cover</small></td><td>AED 6.89B of fire premiums (2025)</td><td>Fewer, smaller claims; live risk data</td><td>Premium discount for monitored sites; pays for data</td></tr>
+    <tr><td class="ember"><b>5</b></td><td><b>Landscape operators</b><small>Hotels, golf, master developers</small></td><td>Urban palms worth AED 1,500–8,000 each</td><td>Visible, high-value trees near guests</td><td>Added to existing maintenance contracts</td></tr>
+  </table>
+  <div class="src">Sources: ADAFSA annual statistics 2019 (farms, area); UAE Ministry of Interior via The National (May 2024); EAD via Gulf News; ADAFSA via Aletihad (6.5M palms); Central Bank of the UAE 2025 report via Khaleej Times; UAE landscaping guide 2026</div>
+</section>
+
+<!-- 8 REVENUE AND COSTS -->
+<section class="s">
+  <h2>Revenue and costs</h2>
+  <div class="sub">We charge <b style="color:var(--ink)">AED 1,650 per node</b> once, plus <b style="color:var(--ink)">AED 550 per node a year</b> (≈1 node per hectare)</div>
+  <div class="row" style="margin-top:46px;gap:44px">
+    <div class="card" style="width:720px;flex:none">
+      <div style="display:flex;align-items:center;gap:40px">
+        <div style="width:260px;height:260px;border-radius:50%;flex:none;background:conic-gradient(#173d2c 0 33.13%,#d9531e 33.13% 66.26%,#3f8a5c 66.26% 84.98%,#e9b949 84.98% 98.02%,#b7c8b9 98.02% 100%);display:flex;align-items:center;justify-content:center">
+          <div style="width:170px;height:170px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:48px">$60k</b><span class="mute" style="font-size:22px">90-day pilot</span></div></div>
+        <div style="font-size:21px;line-height:2;white-space:nowrap">
+          <div><span style="color:#173d2c">■</span> $20.0k field burns and tests</div>
+          <div><span style="color:#d9531e">■</span> $20.0k radio certification</div>
+          <div><span style="color:#3f8a5c">■</span> $11.3k nodes, gateways, install</div>
+          <div><span style="color:#e9b949">■</span> $7.9k contingency</div>
+          <div><span style="color:#b7c8b9">■</span> $1.2k cloud and SMS</div>
+        </div>
       </div>
-      <div class="card" style="margin-top:30px"><h3>Typical 16 ha palm farm: 10 nodes</h3><p class="muted"><b style="color:#1d2330">$4,900</b> upfront (incl. install) + <b style="color:#1d2330">$1,000 / year</b>. Less than one burned row of mature palms.</p></div>
+      <div style="margin-top:30px;font-size:25px;border-top:2px solid var(--line);padding-top:22px"><b>A 6-hectare farm:</b> AED 10,800 once + AED 3,300 a year<br><b>A 30-node yard or estate:</b> AED 54,000 once + AED 16,500 a year</div>
     </div>
-    <div>
-      <ul>
-        <li><b>Beachhead:</b> date palm farms (40M+ palms nationally) and industrial outdoor-storage yards.</li>
-        <li><b>Base case, Year 5:</b> 60 farms + 40 industrial sites, ~1,200 nodes in service.</li>
-        <li><b>Expansion:</b> public parks and ghaf forests, then GCC farms (Saudi Arabia, Oman) with the same model.</li>
-        <li><b>Extra revenue:</b> insurers and municipalities paying for site-wide risk data.</li>
-      </ul>
+    <div class="card" style="flex:1;position:relative">
+      <div style="font-size:26px;font-weight:700">By year · Base case</div>
+      <div style="position:absolute;left:300px;top:110px"><span style="background:#d9531e;color:#fff;border-radius:40px;padding:12px 26px;font-size:24px">Break-even: Year 4 ▾</span></div>
+      <div style="display:flex;align-items:flex-end;gap:34px;height:400px;margin-top:20px;border-bottom:3px solid var(--ink);padding:0 10px">
+        <div style="flex:1;display:flex;gap:8px;align-items:flex-end;justify-content:center"><div style="width:52px;height:42px;background:#e9b949"></div><div style="width:52px;height:82px;background:#9fb3a5"></div></div>
+        <div style="flex:1;display:flex;gap:8px;align-items:flex-end;justify-content:center"><div style="width:52px;height:49px;background:#e9b949"></div><div style="width:52px;height:85px;background:#9fb3a5"></div></div>
+        <div style="flex:1;display:flex;gap:8px;align-items:flex-end;justify-content:center"><div style="width:52px;height:101px;background:#e9b949"></div><div style="width:52px;height:122px;background:#9fb3a5"></div></div>
+        <div style="flex:1;display:flex;gap:8px;align-items:flex-end;justify-content:center"><div style="width:52px;height:193px;background:#e9b949"></div><div style="width:52px;height:179px;background:#9fb3a5"></div></div>
+        <div style="flex:1;display:flex;gap:8px;align-items:flex-end;justify-content:center"><div style="width:52px;height:371px;background:#e9b949"></div><div style="width:52px;height:277px;background:#9fb3a5"></div></div>
+      </div>
+      <div style="display:flex;gap:34px;padding:0 10px;text-align:center;margin-top:14px">
+        <div style="flex:1"><div class="mute" style="font-size:22px">Year 1</div><b style="font-size:30px">−$98k</b></div>
+        <div style="flex:1"><div class="mute" style="font-size:22px">Year 2</div><b style="font-size:30px">−$112k</b></div>
+        <div style="flex:1"><div class="mute" style="font-size:22px">Year 3</div><b style="font-size:30px">−$94k</b></div>
+        <div style="flex:1"><div class="mute" style="font-size:22px">Year 4</div><b style="font-size:30px;color:#3f8a5c">+$61k</b></div>
+        <div style="flex:1"><div class="mute" style="font-size:22px">Year 5</div><b style="font-size:30px;color:#3f8a5c">+$432k</b></div>
+      </div>
+      <div style="font-size:22px;margin-top:16px" class="mute"><span style="color:#e9b949">■</span> Revenue ($192k → $1.69M) &nbsp; <span style="color:#9fb3a5">■</span> Costs &nbsp; · EBITDA under each year · 74% gross margin · peak funding $514k</div>
     </div>
   </div>
-  <div class="foot"><span>PalmShield AI</span><span>6</span></div>
+  <div class="src">Our revenue model (Base case): 20 farms and 6 large sites in Year 1, rising to 300 farms and 80 large sites (4,200 nodes) in Year 5. Lean team of 3 growing to 7; installs done by irrigation contractors. Includes $130k of grants and paid pilots in Years 1–2. US$1 = AED 3.6725.</div>
 </section>
 
-<!-- 7 GTM -->
-<section class="s">
-  <div class="tag">4 · Go-to-market</div>
-  <h2>First three customers</h2>
-  <div class="grid3">
-    <div class="card"><h3>1 · Pilot farm in Al Ain</h3><p class="muted">Free install on one farm via the farmer network, in exchange for data and a case study. The owner becomes our reference.</p></div>
-    <div class="card"><h3>2 · An outdoor storage yard</h3><p class="muted">Industrial zones (e.g. KIZAD, ICAD) have high fire load and pay for compliance. Paid pilot, 15 nodes.</p></div>
-    <div class="card"><h3>3 · An insurer or farm operator</h3><p class="muted">Insurers that discount premiums for monitored sites, or farm management companies running many farms at once.</p></div>
-  </div>
-  <div class="card" style="margin-top:40px">
-    <h3>Channels after that</h3>
-    <p class="muted">Agricultural authorities and farmer cooperatives · irrigation and farm-equipment dealers who already visit every farm · Civil Defence partnership for direct alert routing.</p>
-  </div>
-  <div class="foot"><span>PalmShield AI</span><span>7</span></div>
-</section>
-
-<!-- 8 Roadmap -->
-<section class="s">
-  <div class="tag">5 · 90-day roadmap</div>
-  <h2>From prototype to a live farm in 90 days</h2>
-  <div class="grid3">
-    <div class="step"><div class="when">Days 1–30 · Build &amp; test</div><ul>
-      <li>Build 15 nodes from off-the-shelf parts</li>
-      <li>Controlled burns of fronds, plus bakhoor, shisha, BBQ, diesel, dust</li>
-      <li>Retrain the AI on real UAE smoke</li></ul></div>
-    <div class="step"><div class="when">Days 31–60 · Install</div><ul>
-      <li>10 nodes + 1 solar gateway on the pilot farm</li>
-      <li>Heat and dust hardening</li>
-      <li>Start TDRA radio type approval</li></ul></div>
-    <div class="step"><div class="when">Days 61–90 · Go live</div><ul>
-      <li>Live SMS alerts to the farm manager</li>
-      <li>Measure detection time and false-alarm rate</li>
-      <li>Sign the first paid site</li></ul></div>
-  </div>
-  <div class="card" style="margin-top:44px;font-size:30px"><b>Launch budget ≈ $60k</b> <span class="muted">(test units, validation burns, pilot nodes and gateways, certification, cloud and SMS, contingency)</span></div>
-  <div class="foot"><span>PalmShield AI</span><span>8</span></div>
-</section>
-
-<!-- 9 Status & ask -->
+<!-- 9 MARKET -->
 <section class="s dark">
-  <div class="tag">Where we are · the ask</div>
-  <h2>Built today, ready to pilot</h2>
-  <div class="grid2">
-    <div>
-      <ul>
-        <li><b>Working:</b> node firmware core, 8-class AI model, cloud verification, alarm dashboard, simulator</li>
-        <li><b>Tested:</b> 13 automated tests; firmware and server give identical AI results</li>
-        <li><b>Honest gap:</b> the AI is trained on simulated smoke. The 90-day pilot exists to prove it on real UAE smoke.</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#1d3526;border-color:#2c4a36;color:#f3efe4">
-      <h3 style="color:#e0b84a;font-size:40px;margin-bottom:24px">We're asking for</h3>
-      <p style="margin-bottom:18px">🌴 <b>One farm</b> to host our pilot</p>
-      <p style="margin-bottom:18px">💵 <b>$60k</b> pre-seed or grant</p>
-      <p>🤝 Intros to farm operators, insurers and Civil Defence</p>
+  <h2>Market: from Abu Dhabi to the world</h2>
+  <div style="display:flex;margin-top:40px;align-items:center;gap:60px">
+    <svg width="640" height="760" viewBox="0 0 640 760" style="flex:none">
+      <circle cx="320" cy="400" r="320" fill="#1f4a36" stroke="#4b7d63" stroke-width="2"/>
+      <circle cx="320" cy="520" r="200" fill="#2d5e46"/>
+      <circle cx="320" cy="590" r="130" fill="#3f8a5c"/>
+      <circle cx="320" cy="640" r="80" fill="#f08a4b"/>
+      <circle cx="320" cy="80" r="9" fill="#fff"/><circle cx="320" cy="320" r="9" fill="#fff"/><circle cx="320" cy="460" r="9" fill="#fff"/><circle cx="320" cy="560" r="9" fill="#fff"/>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:46px">
+      <div><span style="font-size:76px;font-weight:800">$0.95B</span> <span style="font-size:38px;color:#e9b949;font-weight:700">→ $2.5B by 2035</span><div class="mute" style="font-size:26px">World · forest wildfire detection systems</div></div>
+      <div><span style="font-size:68px;font-weight:800;color:#b7e0c4">≈$38M a year</span><div class="mute" style="font-size:26px">Gulf palm belt · UAE 42M + Saudi 37.6M + Oman 9M palms · next</div></div>
+      <div><span style="font-size:68px;font-weight:800;color:#7fc39a">≈$18M a year</span><div class="mute" style="font-size:26px">UAE · 38,000 farms</div></div>
+      <div><span style="font-size:68px;font-weight:800;color:#f08a4b">≈$11M a year</span><div class="mute" style="font-size:26px">Abu Dhabi farms · 75,000 ha · where we start</div></div>
     </div>
   </div>
-  <div class="foot"><span>🌴 PalmShield AI · catch the fire, not the bakhoor</span><span>9</span></div>
+  <div class="src">Sources: Emergen Research 2025 (published estimates range $0.3–1.8B); ADAFSA 2019; MOCCAE via WAM; Saudi MEWA 2024; Oman Observer 2023. UAE and Gulf figures are our estimate: 1 node per hectare × AED 550 a year, scaled by farm count and palm count; hardware sales come on top.</div>
+</section>
+
+<!-- 10 ROADMAP -->
+<section class="s">
+  <h2>90 days to a live farm</h2>
+  <div class="sub">Every step tests the riskiest assumption first: real UAE smoke</div>
+  <div class="row" style="margin-top:70px;gap:30px">
+    <div class="card" style="flex:1;border-top:10px solid var(--ember)"><div class="lab">Days 1–30 · build and burn</div><ul style="font-size:28px;line-height:1.5;margin:22px 0 0 26px">
+      <li>Build 15 nodes from off-the-shelf parts</li><li>Controlled frond burns, plus bakhoor, shisha, BBQ, diesel, dust</li><li>Retrain the AI on real UAE smoke</li></ul></div>
+    <div class="card" style="flex:1;border-top:10px solid var(--leaf)"><div class="lab" style="color:var(--leaf)">Days 31–60 · install</div><ul style="font-size:28px;line-height:1.5;margin:22px 0 0 26px">
+      <li>10 nodes + 1 solar gateway on a pilot farm in Al Ain</li><li>Heat and dust hardening at 50 °C</li><li>Start TDRA radio type approval</li></ul></div>
+    <div class="card" style="flex:1;border-top:10px solid var(--palm)"><div class="lab" style="color:var(--palm)">Days 61–90 · go live</div><ul style="font-size:28px;line-height:1.5;margin:22px 0 0 26px">
+      <li>Live SMS alerts to the farm manager</li><li>Publish detection time and false-alarm rate</li><li>Sign the first paid yard and the first insurer conversation</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:36px;font-size:28px;text-align:center"><b>Success at day 90:</b> fire alarm in under 10 minutes on real burns, and fewer than 1 false alarm per node per month</div>
+</section>
+
+<!-- 11 CLOSE -->
+<section class="s dark">
+  <div style="text-align:center;margin-top:10px"><span class="pill" style="background:#f08a4b;color:#173d2c;font-size:62px;padding:26px 70px">Catch the fire, not the bakhoor.</span></div>
+  <div style="font-size:44px;font-weight:800;margin-top:70px">Team and asks</div>
+  <div class="row" style="margin-top:34px">
+    <div class="card" style="flex:1;border:3px solid #f08a4b">
+      <div style="font-size:44px;font-weight:800">Turmunkh Munkhbat</div>
+      <div style="font-size:28px;color:#f08a4b;font-weight:700;margin-top:6px">Founder · MBZUAI, Abu Dhabi</div>
+      <div style="font-size:26px;margin-top:22px;line-height:1.5">Built the full prototype: sensor firmware, 8-class AI, cloud verification, alarm dashboard and simulator.<br>Runner-up, JCI CYE Asia-Pacific (600+ startups) with Signable.</div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="lab">We're asking for</div>
+      <div style="font-size:32px;line-height:1.7;margin-top:16px">🌴 <b>One farm</b> to host the pilot<br>💵 <b>$60k</b> pre-seed or grant<br>🤝 Intros to <b>ADAFSA, EAD</b> and an <b>insurer</b><br>🔧 A <b>hardware co-founder</b></div>
+    </div>
+  </div>
+  <div class="src" style="font-size:24px">Code, model and demo: github.com/Turmunkh07/palmshield-ai</div>
 </section>
 
 </body></html>
