@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire detection dashboard</title>
+<style>
+:root{--bg:#f4f6f2;--panel:#fff;--ink:#1d261c;--mut:#667064;--line:#dfe4dc;--accent:#2f6b3a;
+  --crit:#c62828;--major:#e65100;--warn:#b58900;--minor:#546e7a;--ok:#2e7d32;--amber:#d98e04;
+  --chart1:#c62828;--chart2:#6a1b9a;--chart3:#1565c0;--chart4:#2e7d32;--sand:#f3ead7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121611;--panel:#1b2119;--ink:#e3e9df;--mut:#94a08f;--line:#2c3529;--accent:#7cc487;--chart4:#7cc487;--chart3:#64b5f6;--chart2:#ce93d8;--chart1:#ef9a9a;--sand:#2a261c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.2px}
+header .sub{color:var(--mut);font-size:12px}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.risk-low{background:#e8f5e9;color:#1b5e20}.risk-moderate{background:#fffde7;color:#8d6e00}.risk-high{background:#fff3e0;color:#e65100}
+.risk-very_high{background:#ffebee;color:#b71c1c}.risk-extreme{background:#b71c1c;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding:12px 16px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+#map{width:100%;aspect-ratio:1.35;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+tr.sel td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+tbody tr{cursor:pointer}
+.scroll{overflow-x:auto}
+.sev{font-weight:700;font-size:11px;padding:2px 7px;border-radius:5px;color:#fff}
+.CRITICAL{background:var(--crit)}.MAJOR{background:var(--major)}.WARNING{background:var(--warn)}.MINOR{background:var(--minor)}
+button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:2px 8px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.var{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.var .k{font-size:11px;color:var(--mut)}.var .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.var .u{font-size:11px;color:var(--mut);margin-left:3px}
+canvas.chart{width:100%;height:150px;display:block}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
+.full{grid-column:1/-1}
+.cls{font-size:12px;color:var(--mut)}
+.muted{color:var(--mut)}
+#status{margin-left:auto;font-size:12px;color:var(--mut)}
+#caption,#timelineCard{display:none}
+
+/* ---------- demo mode (?demo=1): fixed 1280x720 storyboard for the pitch video ---------- */
+body.demo{overflow:hidden}
+body.demo header{padding:10px 20px}
+body.demo header h1{font-size:20px}
+body.demo #caption{display:flex;align-items:center;gap:16px;margin:10px 20px 0;padding:12px 18px;border-radius:12px;
+  background:var(--panel);border:1px solid var(--line);min-height:74px}
+#caption .icon{font-size:34px;line-height:1}
+#caption .what{font-size:20px;font-weight:700}
+#caption .ai{font-size:16px;color:var(--mut);margin-top:2px}
+#caption.ok{border-left:8px solid var(--ok)}
+#caption.watch{border-left:8px solid var(--amber)}
+#caption.alarm{border-left:8px solid var(--crit);background:color-mix(in srgb,var(--crit) 10%,var(--panel))}
+#caption.alarm .what{color:var(--crit)}
+body.demo main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);max-width:none;padding:10px 20px;gap:12px;height:calc(100vh - 160px)}
+body.demo #mapCard{grid-row:span 3;display:flex;flex-direction:column}
+body.demo #map{flex:1;aspect-ratio:auto;min-height:0}
+body.demo #timelineCard{display:block}
+body.demo #nodesCard,body.demo #varsCard,body.demo #alarmsCard,body.demo #c3,body.demo #c3leg,body.demo #c2,body.demo #c2leg{display:none}
+body.demo canvas.chart{height:120px}
+body.demo .card{padding:10px 12px}
+body.demo #alarmsCard{max-height:190px;overflow:hidden}
+body.demo #alarms td:last-child,body.demo #alarms th:last-child{display:none}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tl li:last-child{border-bottom:0}
+.tl .t{color:var(--mut);font-variant-numeric:tabular-nums}
+.tl .res{font-weight:600}
+.tl .res.ok{color:var(--ok)}.tl .res.alarm{color:var(--crit)}.tl .res.watch{color:var(--amber)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="brand">Smoke-sensing fire detection</h1><div class="sub" id="subtitle">AI early fire detection · 18-variable sensor nodes</div></div>
+  <span id="risk" class="pill">fire weather —</span>
+  <span id="fire" class="pill" hidden></span>
+  <span id="status">connecting…</span>
+</header>
+<div id="caption" class="ok"><div class="icon" id="capIcon">🌴</div><div><div class="what" id="capWhat">Monitoring the farm</div><div class="ai" id="capAi">16 solar sensor nodes · one per hectare · AI runs on each node</div></div></div>
+<main>
+  <section class="card" id="mapCard"><h2 id="mapTitle">Site map</h2><svg id="map" viewBox="0 0 1000 740" role="img" aria-label="Sensor map"></svg></section>
+  <section class="card" id="timelineCard"><h2>What happened → what the AI did</h2><ul class="tl" id="timeline"><li><span class="t">—</span><span class="muted">Waiting for events…</span></li></ul></section>
+  <section class="card" id="alarmsCard"><h2>Alarms</h2><div class="scroll"><table id="alarms"><thead><tr><th>Time</th><th>Source</th><th>Type</th><th>Severity</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div></section>
+  <section class="card full" id="nodesCard"><h2>Nodes</h2><div class="scroll"><table id="nodes"><thead><tr><th>Node</th><th>Class</th><th>P(fire)</th><th>PM2.5</th><th>PM10</th><th>VOC</th><th>NOx</th><th>Temp</th><th>RH</th><th>Batt</th><th>RSSI</th><th>Mode</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
+  <section class="card" id="varsCard"><h2 id="seltitle">Node —</h2><div id="vars" class="vars"></div></section>
+  <section class="card" id="trendCard"><h2 id="trendTitle">Trends</h2>
+    <canvas class="chart" id="c1"></canvas><div class="legend" id="c1leg"><span><i style="background:var(--chart1)"></i>PM2.5 µg/m³</span><span><i style="background:var(--chart3)"></i>PM10 µg/m³</span><span class="demoonly"><i style="background:var(--chart2)"></i>VOC index</span></div>
+    <canvas class="chart" id="c2"></canvas><div class="legend" id="c2leg"><span><i style="background:var(--chart2)"></i>VOC index</span><span><i style="background:var(--major)"></i>NOx index</span></div>
+    <canvas class="chart" id="c3"></canvas><div class="legend" id="c3leg"><span><i style="background:var(--chart1)"></i>P(fire)</span><span><i style="background:var(--chart4)"></i>Fire-weather CBI /100</span></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const DEMO = Q.get('demo') === '1';
+const TZ_H = +(Q.get('tz') ?? (DEMO ? 4 : 0));           // demo shows UAE local time (UTC+4)
+let VARS = [], state = null, sel = null, pinned = false;
+const seen = {};                                            // event key -> {class: count of uplinks} seen on its nodes
+const fmtT = ts => ts ? new Date((ts + TZ_H * 3600) * 1000).toISOString().slice(11, 16) : '—';
+const fmtTs = ts => ts ? new Date((ts + TZ_H * 3600) * 1000).toISOString().slice(11, 19) : '—';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fix = (x, d = 1) => x == null ? '—' : (+x).toFixed(d);
+const NAMES = {background: 'clear air', wildfire: 'FIRE', cigarette: 'cigarette', vehicle_exhaust: 'diesel exhaust',
+  dust_pollen: 'sand / dust', fog: 'fog / humidity', incense: 'bakhoor (incense)', charcoal_bbq: 'shisha / BBQ charcoal'};
+const SHORT = {wildfire: 'FIRE', cigarette: 'cigarette', vehicle_exhaust: 'diesel', dust_pollen: 'sand',
+  fog: 'fog', incense: 'bakhoor', charcoal_bbq: 'BBQ'};
+const NUIS = new Set(['cigarette', 'vehicle_exhaust', 'dust_pollen', 'fog', 'incense', 'charcoal_bbq']);
+const ICON = {incense: '🪔', vehicle_exhaust: '🛻', charcoal_bbq: '🍢', dust_pollen: '🌪️', wildfire: '🔥', cigarette: '🚬', fog: '🌫️'};
+
+if (DEMO) {
+  document.body.classList.add('demo');
+  document.documentElement.dataset.theme = 'light';
+  $('#brand').textContent = '🌴 ' + (Q.get('brand') || 'Smoke-sensing fire detection');
+  $('#subtitle').textContent = Q.get('subtitle') || 'AI early fire detection for UAE palm farms · live simulation';
+  $('#mapTitle').textContent = 'Palm farm · 16 ha · 16 solar sensor nodes';
+} else {
+  if (Q.get('brand')) $('#brand').textContent = Q.get('brand');
+  document.querySelectorAll('.demoonly').forEach(e => e.remove());
+}
+
+async function j(url, opt) { const r = await fetch(url, opt); return r.json(); }
+
+function nodeClass(d) {
+  const L = d.latest;
+  if (!L) return null;
+  return L.edge_class;
+}
+
+function color(d) {
+  const L = d.latest;
+  if (!d.online || !L) return '#9e9e9e';
+  if ((L.wildfire_p || 0) >= .5 || L.edge_class === 'wildfire' && L.burst) return css('--crit');
+  if (NUIS.has(L.edge_class)) return css('--amber');
+  return css('--ok');
+}
+
+function drawMap() {
+  const svg = $('#map'), ds = state.devices.filter(d => d.lat != null);
+  if (!ds.length) { svg.innerHTML = '<text x="20" y="40" fill="currentColor">No nodes yet</text>'; return; }
+  const lats = ds.map(d => d.lat), lons = ds.map(d => d.lon);
+  const pad = 80, W = 1000, H = 740;
+  const la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lons), lo1 = Math.max(...lons);
+  const sx = lo => pad + (lo - lo0) / ((lo1 - lo0) || 1) * (W - 2 * pad);
+  const sy = la => H - pad - (la - la0) / ((la1 - la0) || 1) * (H - 2 * pad);
+  const bg = DEMO ? css('--sand') : `color-mix(in srgb, ${css('--accent')} 8%, transparent)`;
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="${bg}"/>`;
+  if (DEMO) {  // rows of date palms between the sensors
+    for (let y = 40; y < H; y += 58) for (let x = 30 + ((y / 58) % 2) * 29; x < W; x += 58)
+      s += `<text x="${x}" y="${y}" font-size="22" opacity=".28" text-anchor="middle">🌴</text>`;
+  }
+  const storm = state.devices.filter(d => d.latest && d.latest.edge_class === 'dust_pollen' && d.online).length;
+  if (DEMO && storm >= 8) s += `<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#c8a25a" opacity=".22"/>`;
+  for (const d of ds) {
+    const x = sx(d.lon), y = sy(d.lat), c = color(d), L = d.latest || {};
+    const r = 14 + Math.min(30, Math.sqrt(Math.max(0, L.d_pm25 || 0)) * 2);
+    const cls = L.edge_class, tag = cls && cls !== 'background' && (L.burst || (L.wildfire_p || 0) >= .5) ? SHORT[cls] : '';
+    s += `<g data-id="${d.id}" style="cursor:pointer">` +
+      `<circle cx="${x}" cy="${y}" r="${r + 10}" fill="${c}" opacity=".18"/>` +
+      `<circle cx="${x}" cy="${y}" r="14" fill="${c}" stroke="${css('--panel')}" stroke-width="3"/>` +
+      (d.id === sel ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="${css('--ink')}" stroke-width="2.5"/>` : '') +
+      `<text x="${x}" y="${y + 40}" text-anchor="middle" font-size="19" fill="${css('--ink')}">${d.id.replace('fgo-', 'node ')}</text>` +
+      (tag ? `<g><rect x="${x - 46}" y="${y - 58}" width="92" height="26" rx="13" fill="${c}"/>` +
+             `<text x="${x}" y="${y - 39}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${tag}</text></g>` : '') +
+      `</g>`;
+  }
+  const fe = state.site.fire_estimate;
+  if (fe) {
+    const x = sx(fe.lon), y = sy(fe.lat);
+    s += `<g><circle cx="${x}" cy="${y}" r="38" fill="none" stroke="${css('--crit')}" stroke-width="5" stroke-dasharray="9 6"/>` +
+      `<text x="${x}" y="${y + 66}" text-anchor="middle" font-size="21" font-weight="700" fill="${css('--crit')}">🔥 estimated fire location</text></g>`;
+  }
+  svg.innerHTML = s;
+  svg.querySelectorAll('g[data-id]').forEach(g => g.onclick = () => { pinned = true; select(g.dataset.id); });
+}
+
+function drawNodes() {
+  const tb = $('#nodes tbody');
+  tb.innerHTML = state.devices.map(d => {
+    const L = d.latest, r = L ? L.reading : {};
+    return `<tr data-id="${d.id}" class="${d.id === sel ? 'sel' : ''}"><td><b>${d.id}</b> <span class="muted">${d.name || ''}</span></td>` +
+      `<td class="cls">${L ? NAMES[L.edge_class] || L.edge_class : '—'}</td><td>${L && L.wildfire_p != null ? (L.wildfire_p * 100).toFixed(0) + '%' : '—'}</td>` +
+      `<td>${fix(r.pm2p5)}</td><td>${fix(r.pm10p0)}</td><td>${fix(r.voc_index, 0)}</td><td>${fix(r.nox_index, 0)}</td>` +
+      `<td>${fix(r.temp)}</td><td>${fix(r.rh, 0)}</td><td>${L ? L.battery_v.toFixed(2) + ' V' : '—'}</td>` +
+      `<td>${L && L.rssi != null ? L.rssi : '—'}</td><td>${L ? (L.burst ? '<b>burst</b>' : 'normal') : '—'}${L && L.tamper ? ' ⚠️' : ''}</td>` +
+      `<td>${d.online ? fmtTs(L.ts) : '<span style="color:var(--crit)">offline</span>'}</td></tr>`;
+  }).join('');
+  tb.querySelectorAll('tr').forEach(tr => tr.onclick = () => { pinned = true; select(tr.dataset.id); });
+}
+
+function drawAlarms() {
+  const tb = $('#alarms tbody');
+  if (!state.alarms.length) { tb.innerHTML = '<tr><td colspan="6" class="muted">No alarms</td></tr>'; return; }
+  const list = DEMO ? state.alarms.slice(0, 5) : state.alarms.slice(0, 40);
+  tb.innerHTML = list.map(a => `<tr><td>${fmtT(a.ts)}</td><td>${(a.device || a.site).replace('fgo-', 'node ')}</td><td>${a.type.replace('WILDFIRE', 'FIRE')}</td>` +
+    `<td><span class="sev ${a.severity}">${a.severity}</span></td><td class="muted">${a.status}</td><td>` +
+    (a.status.startsWith('ACTIVE') ? (a.status === 'ACTIVE_UNACK' ? `<button data-a="ack" data-id="${a.id}">Ack</button> ` : '') +
+      `<button data-a="clear" data-id="${a.id}">Clear</button>` : '') + `</td></tr>`).join('');
+  tb.querySelectorAll('button').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    await j(`/api/alarms/${b.dataset.id}/${b.dataset.a}`, {method: 'POST'});
+    refresh();
+  });
+}
+
+function drawHeader() {
+  const s = state.site, el = $('#risk');
+  el.className = 'pill ' + (s.risk ? 'risk-' + s.risk : '');
+  el.textContent = s.risk ? `fire weather: ${s.risk.replace('_', ' ')} (CBI ${Math.round(s.cbi)})` : 'fire weather —';
+  const act = state.alarms.filter(a => a.type === 'WILDFIRE' && a.status.startsWith('ACTIVE'));
+  const f = $('#fire');
+  f.hidden = !act.length;
+  if (act.length) { f.className = 'pill risk-extreme'; f.textContent = `🔥 ${act.length} active fire alarm${act.length > 1 ? 's' : ''}`; }
+  const on = state.devices.filter(d => d.online).length;
+  $('#status').textContent = `${DEMO ? 'farm time' : 'site clock'} ${fmtT(state.now)} · ${on}/${state.devices.length} nodes online`;
+}
+
+// ---- demo storytelling: what happened (ground truth) vs what the AI did ----
+function outcome(ev, end) {
+  // judge each event only by what happened before the next scripted event started
+  const key = ev.ts + ev.kind;
+  const cnt = seen[key] || (seen[key] = {counted: {}});
+  const devs = state.devices.filter(d => ev.nodes.includes(d.id));
+  for (const d of devs) {
+    const L = d.latest;
+    const uid = d.id + ':' + (L && L.ts);
+    if (L && L.ts >= ev.ts && L.ts < end && L.edge_class !== 'background' && L.burst && !cnt.counted[uid]) {
+      cnt.counted[uid] = 1;
+      cnt[L.edge_class] = (cnt[L.edge_class] || 0) + 1;
+    }
+  }
+  const classes = Object.keys(cnt).filter(k => k !== 'counted');
+  const fireAlarms = state.alarms.filter(a => (a.type === 'WILDFIRE' || a.type === 'SMOKE_THRESHOLD') &&
+    a.ts >= ev.ts && a.ts < end && (ev.kind === 'wildfire' || ev.nodes.includes(a.device)));
+  if (ev.kind === 'wildfire') {
+    const fire = state.alarms.filter(a => a.type === 'WILDFIRE' && a.ts >= ev.ts).sort((a, b) => a.ts - b.ts)[0];
+    if (fire) {
+      const mins = ((fire.ts - ev.ts) / 60).toFixed(1);
+      return {cls: 'alarm', text: `🔥 FIRE ALARM from ${fire.device.replace('fgo-', 'node ')}, ${mins} min after ignition. SMS sent to the farm manager and Civil Defence`};
+    }
+    return {cls: 'watch', text: classes.length ? 'Smoke reaching the sensors: AI is confirming…' : 'Waiting for smoke to reach a sensor…'};
+  }
+  if (fireAlarms.length) return {cls: 'alarm', text: '⚠ alarm raised'};
+  // report the AI's dominant verdict for this event (ignores brief flickers)
+  const got = classes.filter(c => c !== 'wildfire').sort((a, b) => cnt[b] - cnt[a]);
+  const label = got.length ? NAMES[got[0]] : null;
+  const now = state.now - ev.ts;
+  if (!label) return {cls: 'watch', text: now < 600 ? 'Sensors sniffing the air…' : 'Too faint to matter: no alarm ✓'};
+  const n = ev.nodes.length > 4 ? `all ${ev.nodes.length} sensors` : ev.nodes.map(x => x.replace('fgo-', 'node ')).join(', ');
+  return {cls: 'ok', text: `${n} smell it → AI: ${label} → ignored, no alarm ✓`};
+}
+
+function drawStory() {
+  const evs = (state.events || []);
+  const tl = $('#timeline');
+  if (!evs.length) return;
+  const ends = evs.map((ev, i) => i + 1 < evs.length ? evs[i + 1].ts : Infinity);
+  tl.innerHTML = evs.map((ev, i) => {
+    const o = outcome(ev, ends[i]);
+    return `<li><span class="t">${fmtT(ev.ts)}</span><span>${ICON[ev.kind] || '•'} ${ev.caption}<br><span class="res ${o.cls}">${o.text}</span></span></li>`;
+  }).join('');
+  const last = evs[evs.length - 1], o = outcome(last, Infinity);
+  const cap = $('#caption');
+  cap.className = o.cls;
+  $('#capIcon').textContent = ICON[last.kind] || '🌴';
+  $('#capWhat').textContent = last.caption;
+  $('#capAi').textContent = o.text;
+  if (!pinned) {  // follow the action: chart the event's most affected node
+    const devs = state.devices.filter(d => last.nodes.includes(d.id) && d.latest);
+    const focus = last.kind === 'wildfire'
+      ? (state.alarms.filter(a => a.type === 'WILDFIRE' && a.ts >= last.ts).sort((a, b) => a.ts - b.ts)[0] || {}).device || last.nodes[0]
+      : (devs.sort((a, b) => (b.latest.d_pm25 || 0) - (a.latest.d_pm25 || 0))[0] || {}).id;
+    if (focus) sel = focus;
+  }
+}
+
+async function drawSelected() {
+  if (!sel) return;
+  const d = state.devices.find(x => x.id === sel);
+  $('#seltitle').textContent = `Node ${sel} · all 18 variables`;
+  $('#trendTitle').textContent = DEMO ? `Live readings · ${sel.replace('fgo-', 'node ')}` : 'Trends';
+  const r = d && d.latest ? d.latest.reading : {};
+  if (!DEMO) $('#vars').innerHTML = VARS.map(v => `<div class="var" title="${v.description} (SEN5x ${v.command})"><div class="k">${v.key}</div>` +
+    `<div><span class="v">${r[v.key] == null ? '—' : (+r[v.key]).toFixed(v.scale >= 1000 ? 3 : v.scale >= 100 ? 2 : v.scale >= 10 ? 1 : 0)}</span><span class="u">${v.unit}</span></div></div>`).join('');
+  const tel = await j(`/api/telemetry?device=${encodeURIComponent(sel)}&limit=${DEMO ? 160 : 400}`);
+  if (DEMO) {
+    chart('#c1', tel, [[t => t.reading.pm2p5, '--chart1'], [t => t.reading.pm10p0, '--chart3'], [t => t.reading.voc_index, '--chart2']], 0);
+  } else {
+    chart('#c1', tel, [[t => t.reading.pm2p5, '--chart1'], [t => t.reading.pm10p0, '--chart3']]);
+    chart('#c2', tel, [[t => t.reading.voc_index, '--chart2'], [t => t.reading.nox_index, '--major']], 0, 500);
+    chart('#c3', tel, [[t => t.wildfire_p, '--chart1'], [t => t.cbi != null ? t.cbi / 100 : null, '--chart4']], 0, 1.2);
+  }
+}
+
+function chart(id, tel, series, ymin, ymax) {
+  const c = $(id), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  if (tel.length < 2) return;
+  const t0 = tel[0].ts, t1 = tel[tel.length - 1].ts;
+  let lo = ymin ?? 0, hi = ymax;
+  if (hi == null) { hi = 1; for (const [f] of series) for (const t of tel) { const v = f(t); if (v != null && v > hi) hi = v; } hi *= 1.1; }
+  const X = t => 36 + (t - t0) / ((t1 - t0) || 1) * (w - 44), Y = v => h - 18 - (v - lo) / (hi - lo) * (h - 26);
+  g.strokeStyle = css('--line'); g.fillStyle = css('--mut'); g.font = '11px system-ui'; g.lineWidth = 1;
+  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v); g.beginPath(); g.moveTo(36, y); g.lineTo(w - 8, y); g.stroke(); g.fillText(v >= 10 ? v.toFixed(0) : v.toFixed(2), 2, y + 4); }
+  g.fillText(fmtT(t0), 36, h - 3); g.fillText(fmtT(t1), w - 44, h - 3);
+  for (const [f, col] of series) {
+    g.strokeStyle = css(col); g.lineWidth = 2; g.beginPath(); let pen = false;
+    for (const t of tel) { const v = f(t); if (v == null) { pen = false; continue; } const x = X(t.ts), y = Y(Math.min(hi, v)); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; }
+    g.stroke();
+  }
+}
+
+function select(id) { sel = id; drawMap(); drawNodes(); drawSelected(); }
+
+async function refresh() {
+  try {
+    state = await j('/api/state');
+    if (DEMO) drawStory();
+    if (!sel && state.devices.length) {
+      const hot = state.devices.find(d => d.latest && (d.latest.wildfire_p || 0) >= .5);
+      sel = (hot || state.devices[0]).id;
+    }
+    drawHeader(); drawMap(); drawNodes(); drawAlarms(); drawSelected();
+  } catch (e) { $('#status').textContent = 'backend unreachable'; }
+}
+
+(async () => { VARS = await j('/api/variables'); refresh(); setInterval(refresh, +(Q.get('poll') || (DEMO ? 1000 : 2000))); })();
+</script>
+</body>
+</html>

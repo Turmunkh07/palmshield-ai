@@ -1,0 +1,24 @@
+// Copy to config.h and fill in. config.h is git-ignored.
+#pragma once
+
+// LoRaWAN 1.1 OTAA credentials from your network server (TTN / ChirpStack)
+static const uint64_t JOIN_EUI = 0x0000000000000000ULL;
+static const uint64_t DEV_EUI = 0x0000000000000000ULL;
+static const uint8_t NWK_KEY[16] = {0};
+static const uint8_t APP_KEY[16] = {0};
+#define LORAWAN_REGION EU868
+
+// Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262). Adjust for your board.
+#define LORA_NSS 8
+#define LORA_DIO1 14
+#define LORA_RST 12
+#define LORA_BUSY 13
+#define I2C_SDA 41  // SEN55 + MPU-6050 on the free I2C header
+#define I2C_SCL 42
+#define VBAT_ADC 1
+#define VBAT_CTRL 37
+#define VBAT_CTRL_ON LOW
+#define VBAT_DIVIDER 4.9f
+
+// Measured enclosure self-heating, °C (calibrate per housing)
+#define SEN55_TEMP_OFFSET 0.0f

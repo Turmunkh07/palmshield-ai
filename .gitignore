@@ -1,0 +1,6 @@
+data/
+__pycache__/
+firmware/src/config.h
+firmware/.pio/
+.DS_Store
+*.pyc
